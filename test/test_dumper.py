@@ -1567,20 +1567,29 @@ _ma_chem_comp_descriptor.software_id
         dumper = ihm.dumper._StructRefDumper()
         dumper.finalize(system)  # Assign IDs
         out = _get_dumper_output(dumper, system)
-        self.assertEqual(out, """#
+        # Determine whether we're using a version of python-ihm that
+        # supports 'isoform' for ihm.reference.Sequence
+        s = ihm.reference.Sequence(db_name=None, db_code=None, accession=None,
+                                   sequence=None)
+        if hasattr(s, 'isoform'):
+            sr_header = '\n_struct_ref.pdbx_db_isoform'
+            sr_value = ' .'
+        else:
+            sr_header = sr_value = ""
+        self.assertEqual(out, f"""#
 loop_
 _struct_ref.id
 _struct_ref.entity_id
 _struct_ref.db_name
 _struct_ref.db_code
-_struct_ref.pdbx_db_accession
+_struct_ref.pdbx_db_accession{sr_header}
 _struct_ref.pdbx_align_begin
 _struct_ref.pdbx_seq_one_letter_code
 _struct_ref.details
-1 1 UNP NUP84_YEAST P52891 3 LWPTYQT 'test sequence'
-2 1 UNP testcode testacc 4 SPTYQT test2
-3 1 UNP testcode2 testacc2 4 . .
-4 1 UNP testcode3 testacc3 4 ? .
+1 1 UNP NUP84_YEAST P52891{sr_value} 3 LWPTYQT 'test sequence'
+2 1 UNP testcode testacc{sr_value} 4 SPTYQT test2
+3 1 UNP testcode2 testacc2{sr_value} 4 . .
+4 1 UNP testcode3 testacc3{sr_value} 4 ? .
 #
 #
 loop_

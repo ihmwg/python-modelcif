@@ -13,6 +13,7 @@ TOPDIR = os.path.abspath(os.path.join(os.path.dirname(__file__), '..'))
 utils.set_search_paths(TOPDIR)
 
 import modelcif.reader
+import ihm.reference
 
 
 def get_example_dir():
@@ -62,7 +63,14 @@ class Tests(unittest.TestCase):
             # can read it
             with open(os.path.join(tmpdir, 'output.cif')) as fh:
                 contents = fh.readlines()
-            self.assertEqual(len(contents), 455)
+            expected_len_contents = 455
+            # Determine whether we're using a version of python-ihm that
+            # supports 'isoform' for ihm.reference.Sequence
+            s = ihm.reference.Sequence(db_name=None, db_code=None,
+                                       accession=None, sequence=None)
+            if hasattr(s, 'isoform'):
+                expected_len_contents += 1
+            self.assertEqual(len(contents), expected_len_contents)
             with open(os.path.join(tmpdir, 'output.cif')) as fh:
                 s, = modelcif.reader.read(fh)
 
