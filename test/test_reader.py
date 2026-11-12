@@ -1428,9 +1428,11 @@ _ma_alignment_info.software_group_id
 _ma_alignment_info.alignment_length
 _ma_alignment_info.alignment_type
 _ma_alignment_info.alignment_mode
-1 3 1 . 'target-template pairwise alignment' global
-2 4 1 . 'target-template pairwise alignment' global
-3 5 1 . 'target-template MSA' local
+_ma_alignment_info.alignment_type_other_details
+1 3 1 . 'target-template pairwise alignment' global .
+2 4 1 . 'target-template pairwise alignment' global .
+3 5 1 . 'target-template MSA' local .
+4 5 1 . other local "custom align type"
 #
 #
 loop_
@@ -1468,7 +1470,7 @@ _ma_target_template_poly_mapping.target_seq_id_end
 2 1 A 1 8
 """
         s, = modelcif.reader.read(StringIO(cif))
-        a1, a2, a3, = s.alignments
+        a1, a2, a3, a4 = s.alignments
         self.assertIs(a1.__class__, a2.__class__)
         self.assertIsInstance(a1, modelcif.alignment.Global)
         self.assertIsInstance(a1, modelcif.alignment.Pairwise)
@@ -1487,6 +1489,9 @@ _ma_target_template_poly_mapping.target_seq_id_end
         self.assertEqual(p.target.seq_id_range, (1, 8))
         self.assertIsInstance(a3, modelcif.alignment.Local)
         self.assertIsInstance(a3, modelcif.alignment.Multiple)
+        self.assertEqual(a4.type, 'other')
+        self.assertEqual(a4.other_details, 'custom align type')
+        self.assertIsInstance(a4, modelcif.alignment.Local)
         p, = a2.pairs
         self.assertIsNone(p.score)
         self.assertIsNone(p.identity)

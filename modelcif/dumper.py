@@ -537,7 +537,7 @@ class _AlignmentDumper(Dumper):
                 "_ma_alignment_info",
                 ["alignment_id", "data_id", "software_group_id",
                  "alignment_length", "alignment_type",
-                 "alignment_mode"]) as lp:
+                 "alignment_mode", "alignment_type_other_details"]) as lp:
             for a in system.alignments:
                 if a.pairs:
                     align_len = max(len(s.gapped_sequence) for pair in a.pairs

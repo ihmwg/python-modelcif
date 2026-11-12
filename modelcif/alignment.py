@@ -131,10 +131,33 @@ class Local(AlignmentMode):
 
 class AlignmentType:
     """Base class for all alignment types. Actual alignments should derive
-       from both a subclass of this class (e.g. :class:`Pairwise`) and a
-       subclass of :class:`AlignmentMode`.
+       from both a subclass of this class (:class:`Pairwise`,
+       :class:`Multiple`, or a custom subclass) and a subclass of
+       :class:`AlignmentMode`.
+
+       If the alignment type isn't covered by existing subclasses,
+       subclass this class and provide a docstring to describe the
+       alignment type, e.g.::
+
+           class CustomAlignmentType(AlignmentType):
+               "my custom alignment type"
+
+       :param float value: The percent sequence identity value.
     """
     type = "other"
+
+    def _get_other_details(self):
+        # Find the base class that is derived from AlignmentType
+        for base in type(self).__mro__:
+            if (issubclass(base, AlignmentType)
+                    and not issubclass(base, AlignmentMode)):
+                d = base.__doc__
+                return d.split('\n')[0] if d else None
+
+    other_details = property(
+        _get_other_details,
+        doc="More information about a custom alignment type. "
+            "By default it is the first line of the docstring.")
 
 
 class Pairwise(AlignmentType):

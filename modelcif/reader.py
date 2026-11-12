@@ -665,11 +665,8 @@ class _AlignmentInfoHandler(Handler):
     def __init__(self, *args):
         super().__init__(*args)
         # Map type to subclass of modelcif.alignment.AlignmentType
-        self._type_map = dict(
-            (x[1].type.upper(), x[1])
-            for x in inspect.getmembers(modelcif.alignment, inspect.isclass)
-            if issubclass(x[1], modelcif.alignment.AlignmentType)
-            and x[1] is not modelcif.alignment.AlignmentType)
+        self._type_map = _EnumerationMapper(
+            modelcif.alignment, modelcif.alignment.AlignmentType, attr='type')
         # Map mode to subclass of modelcif.alignment.AlignmentMode
         self._mode_map = dict(
             (x[1].mode.upper(), x[1])
@@ -680,9 +677,9 @@ class _AlignmentInfoHandler(Handler):
         self._align_class_map = {}
 
     def __call__(self, alignment_id, data_id, software_group_id,
-                 alignment_type, alignment_mode):
-        type_class = self._type_map.get(
-            alignment_type.upper(), modelcif.alignment.AlignmentType)
+                 alignment_type, alignment_type_other_details, alignment_mode):
+        type_class = self._type_map.get(alignment_type,
+                                        alignment_type_other_details)
         mode_class = self._mode_map.get(
             alignment_mode.upper(), modelcif.alignment.AlignmentMode)
         software = self.sysr.software_groups.get_by_id_or_none(

@@ -32,6 +32,21 @@ class Tests(unittest.TestCase):
         self.assertEqual(ident.denominator, "Other")
         self.assertEqual(ident.other_details, "foo")
 
+    def test_alignment_type(self):
+        """Test AlignmentType class"""
+
+        class CustomType(modelcif.alignment.AlignmentType):
+            """foo
+               bar"""
+
+        class CustomAlign(modelcif.alignment.Global, CustomType):
+            pass
+
+        a = CustomAlign(name='align', pairs=[])
+        self.assertEqual(a.mode, 'global')
+        self.assertEqual(a.type, 'other')
+        self.assertEqual(a.other_details, 'foo')
+
 
 if __name__ == '__main__':
     unittest.main()

@@ -778,6 +778,13 @@ YES
                              modelcif.alignment.Multiple):
             pass
 
+        class CustomAlignType(modelcif.alignment.AlignmentType):
+            "Custom alignment type"
+
+        class CustomAlignment(modelcif.alignment.Local,
+                              CustomAlignType):
+            pass
+
         system = modelcif.System()
         tmp_e = modelcif.Entity('ACG')
         tgt_e = modelcif.Entity('ACE')
@@ -824,6 +831,11 @@ YES
         aln2 = LocalAlignment(name='testaln2', pairs=[])
         aln2._data_id = 102
         system.alignments.append(aln2)
+
+        # Custom alignment type with no pairs
+        aln3 = CustomAlignment(name='testaln3', pairs=[])
+        aln3._data_id = 103
+        system.alignments.append(aln3)
         system._before_write()  # populate system.templates
 
         dumper = modelcif.dumper._AlignmentDumper()
@@ -892,9 +904,11 @@ _ma_alignment_info.software_group_id
 _ma_alignment_info.alignment_length
 _ma_alignment_info.alignment_type
 _ma_alignment_info.alignment_mode
-1 100 . 4 'target-template pairwise alignment' global
-2 101 . 4 'target-template pairwise alignment' global
-3 102 . . 'target-template MSA' local
+_ma_alignment_info.alignment_type_other_details
+1 100 . 4 'target-template pairwise alignment' global .
+2 101 . 4 'target-template pairwise alignment' global .
+3 102 . . 'target-template MSA' local .
+4 103 . . other local 'Custom alignment type'
 #
 #
 loop_
